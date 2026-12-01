@@ -13,13 +13,19 @@ use crate::value::Value;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// A mutable, label-indexed, acyclic graph of nodes.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct Graph {
     nodes: BTreeMap<NodeId, Node>,
     labels: BTreeMap<String, NodeId>,
     dependents: BTreeMap<NodeId, BTreeSet<NodeId>>,
     next_id: u64,
     value_bytes: usize,
+}
+
+impl Default for Graph {
+    fn default() -> Self {
+        Graph::new()
+    }
 }
 
 impl Graph {
@@ -608,6 +614,15 @@ mod tests {
             .add(NodeSpec::new("c", Recipe::Mul, vec![b]).unwrap())
             .unwrap();
         (graph, a, b, c)
+    }
+
+    #[test]
+    fn default_matches_new_and_allocates_from_one() {
+        let mut graph = Graph::default();
+        let id = graph
+            .add(NodeSpec::new("first", Recipe::Const, vec![]).unwrap())
+            .unwrap();
+        assert_eq!(id, NodeId::from_raw(1));
     }
 
     #[test]
