@@ -217,7 +217,10 @@ h3 { margin: 0; font-size: 12px; font-weight: 600; }
   flex-direction: column;
   gap: 4px;
 }
+.trace-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .trace-card .label { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.trace-copy { border: 0; background: none; color: var(--muted); font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; padding: 0; }
+.trace-copy:hover { color: var(--accent); }
 .trace-card code { color: var(--accent); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 
 .metric-strip {
