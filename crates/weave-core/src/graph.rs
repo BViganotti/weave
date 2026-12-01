@@ -139,6 +139,37 @@ impl Graph {
         Ok(changed)
     }
 
+    /// Install the value produced by evaluating a computed node.
+    pub fn set_computed(&mut self, id: NodeId, value: Value) -> Result<bool> {
+        value.validate()?;
+        let node = self
+            .nodes
+            .get_mut(&id)
+            .ok_or_else(|| Error::new(ErrorKind::NotFound, format!("node {id} not found")))?;
+        if node.recipe().is_input() {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                format!(
+                    "node {} is an input and is set by value transactions",
+                    node.label()
+                ),
+            )
+            .at(id));
+        }
+        Ok(node.install_value(value))
+    }
+
+    /// Mark a node clean without changing its value (used for input nodes in a
+    /// rebuild and for cache-assisted installs).
+    pub fn mark_clean(&mut self, id: NodeId) -> Result<()> {
+        let node = self
+            .nodes
+            .get_mut(&id)
+            .ok_or_else(|| Error::new(ErrorKind::NotFound, format!("node {id} not found")))?;
+        node.state = NodeState::Clean;
+        Ok(())
+    }
+
     /// Replace a node's declared inputs.
     pub fn set_inputs(&mut self, id: NodeId, inputs: Vec<NodeId>) -> Result<bool> {
         let (recipe, current) = {
@@ -157,7 +188,6 @@ impl Graph {
         let node = self.nodes.get_mut(&id).expect("node checked above");
         node.inputs = inputs;
         node.state = NodeState::Dirty;
-        node.error = None;
         Ok(true)
     }
 
@@ -174,7 +204,6 @@ impl Graph {
         let node = self.nodes.get_mut(&id).expect("node checked above");
         node.recipe = recipe;
         node.state = NodeState::Dirty;
-        node.error = None;
         Ok(true)
     }
 

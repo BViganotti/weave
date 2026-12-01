@@ -6,9 +6,15 @@
 
 #![forbid(unsafe_code)]
 
+pub mod evict;
 pub mod hash;
+pub mod store;
 
+pub use evict::{Lru, LruEntry};
 pub use hash::{sha256, Hash, Hasher};
+pub use store::{
+    key_for, key_for_owned, Cache, CacheConfig, CacheEntryInfo, CacheStats, Lookup, VerifyReport,
+};
 
 /// Cache format version. Bump when the entry encoding or key derivation changes.
 pub const CACHE_FORMAT_VERSION: u8 = 1;

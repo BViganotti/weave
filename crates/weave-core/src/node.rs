@@ -299,8 +299,6 @@ pub enum NodeState {
     Dirty,
     /// Last evaluation succeeded and no observed dependency changed.
     Clean,
-    /// A previous evaluation failed (only visible inside a failed audit).
-    Failed,
 }
 
 impl NodeState {
@@ -310,7 +308,6 @@ impl NodeState {
             NodeState::Empty => "empty",
             NodeState::Dirty => "dirty",
             NodeState::Clean => "clean",
-            NodeState::Failed => "failed",
         }
     }
 }
@@ -356,7 +353,6 @@ pub struct Node {
     pub(crate) value: Option<Value>,
     pub(crate) revision: u64,
     pub(crate) state: NodeState,
-    pub(crate) error: Option<String>,
     pub(crate) evaluations: u64,
 }
 
@@ -376,7 +372,6 @@ impl Node {
             value: None,
             revision: 0,
             state,
-            error: None,
             evaluations: 0,
         }
     }
@@ -421,11 +416,6 @@ impl Node {
         self.state
     }
 
-    /// Last error text, if the node was left failed.
-    pub fn error(&self) -> Option<&str> {
-        self.error.as_deref()
-    }
-
     /// Number of successful evaluations.
     pub fn evaluations(&self) -> u64 {
         self.evaluations
@@ -438,28 +428,14 @@ impl Node {
             self.revision = self.revision.wrapping_add(1);
         }
         self.state = NodeState::Clean;
-        self.error = None;
         self.evaluations = self.evaluations.saturating_add(1);
         changed
-    }
-
-    pub(crate) fn install_deps(&mut self, deps: Vec<NodeId>) {
-        self.deps = deps;
     }
 
     pub(crate) fn mark_dirty(&mut self) {
         if self.state != NodeState::Dirty {
             self.state = NodeState::Dirty;
         }
-    }
-
-    pub(crate) fn fail(&mut self, message: String) {
-        self.state = NodeState::Failed;
-        self.error = Some(if message.len() > 1024 {
-            message[..1024].to_string()
-        } else {
-            message
-        });
     }
 }
 
