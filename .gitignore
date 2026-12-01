@@ -4,3 +4,6 @@
 *.pdb
 .DS_Store
 *.swp
+test-results/
+playwright-report/
+node_modules/

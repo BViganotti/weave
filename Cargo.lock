@@ -3,6 +3,15 @@
 version = 3
 
 [[package]]
+name = "weave-bench"
+version = "0.1.0"
+dependencies = [
+ "weave-cache",
+ "weave-core",
+ "weave-sched",
+]
+
+[[package]]
 name = "weave-cache"
 version = "0.1.0"
 dependencies = [
@@ -12,6 +21,26 @@ dependencies = [
 [[package]]
 name = "weave-core"
 version = "0.1.0"
+
+[[package]]
+name = "weave-examples"
+version = "0.1.0"
+dependencies = [
+ "weave-cache",
+ "weave-core",
+ "weave-query",
+ "weave-sched",
+]
+
+[[package]]
+name = "weave-fuzz"
+version = "0.1.0"
+dependencies = [
+ "weave-cache",
+ "weave-core",
+ "weave-sched",
+ "weave-studio",
+]
 
 [[package]]
 name = "weave-query"
