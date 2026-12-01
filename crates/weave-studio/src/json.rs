@@ -176,10 +176,19 @@ fn write_value(value: &Json, out: &mut String) {
         Json::Float(value) => {
             if !value.is_finite() {
                 out.push_str("null");
-            } else if value.fract() == 0.0 && value.abs() < 1e16 {
-                let _ = write!(out, "{value:.1}");
             } else {
-                let _ = write!(out, "{value}");
+                let mut text = if value.fract() == 0.0 && value.abs() < 1e16 {
+                    format!("{value:.1}")
+                } else {
+                    format!("{value}")
+                };
+                // Large integral floats render as `922337203685477580` with
+                // Display. Without a decimal point or exponent the JSON parser
+                // would classify the number as an Int after a round trip.
+                if !text.contains('.') && !text.contains('e') && !text.contains('E') {
+                    text.push_str(".0");
+                }
+                out.push_str(&text);
             }
         }
         Json::Str(value) => write_string(value, out),
@@ -715,6 +724,30 @@ mod tests {
         assert_eq!(value.get("b").unwrap().as_bool(), Some(true));
         assert_eq!(value.get("a").unwrap().as_array().unwrap().len(), 1);
         assert_eq!(value.get("missing"), None);
+    }
+
+    #[test]
+    fn integral_floats_keep_their_type_after_roundtrip() {
+        for value in [
+            Json::Float(0.0),
+            Json::Float(-0.0),
+            Json::Float(1.0),
+            Json::Float(9.223_372_036_854_775_8e17),
+            Json::Float(1.5e300),
+            Json::Float(f64::MAX),
+        ] {
+            let encoded = value.to_string();
+            let parsed = parse(encoded.as_bytes()).unwrap();
+            assert!(
+                matches!(parsed, Json::Float(_)),
+                "{encoded} lost its float type"
+            );
+            assert_eq!(parsed, value, "{encoded}");
+        }
+        let fuzz_case = br#"{"a":[922337203685477580.7,1.5e300]}"#;
+        let first = parse(fuzz_case).unwrap();
+        let encoded = first.to_string();
+        assert_eq!(parse(encoded.as_bytes()).unwrap(), first);
     }
 
     #[test]
