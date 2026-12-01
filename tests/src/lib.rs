@@ -101,7 +101,8 @@ pub fn random_dag(seed: u64) -> RandomDag {
     for index in 0..target {
         let label = format!("n{index}");
         let force_int = index < 2;
-        if force_int || rng.percent(30) {
+        let must_compute = index + 1 == target && computed.is_empty();
+        if !must_compute && (force_int || rng.percent(30)) {
             let id = graph
                 .add(NodeSpec::new(label, Recipe::Const, vec![]).expect("const spec"))
                 .expect("add const");
@@ -112,7 +113,7 @@ pub fn random_dag(seed: u64) -> RandomDag {
             numeric.push(id);
             continue;
         }
-        if rng.percent(22) {
+        if !must_compute && rng.percent(22) {
             let id = graph
                 .add(NodeSpec::new(label, Recipe::Const, vec![]).expect("bool spec"))
                 .expect("add bool");
