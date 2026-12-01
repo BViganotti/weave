@@ -515,7 +515,8 @@ fn diff_graphs(previous: &Graph, current: &Graph) -> Vec<NodeChange> {
         let new_node = current.get(id);
         let old_value = old_node.and_then(|node| node.value());
         let new_value = new_node.and_then(|node| node.value());
-        if old_value == new_value {
+        let existence_changed = old_node.is_some() != new_node.is_some();
+        if old_value == new_value && !existence_changed {
             continue;
         }
         let label = new_node

@@ -1,0 +1,16 @@
+[package]
+name = "weave-query"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Incremental queries and bounded observers for Weave"
+
+[dependencies]
+weave-core = { path = "../weave-core" }
+weave-sched = { path = "../weave-sched" }
+
+[lints]
+workspace = true
