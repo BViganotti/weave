@@ -1,0 +1,19 @@
+[package]
+name = "weave-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+description = "Acceptance and property tests for Weave"
+
+[dependencies]
+weave-core = { path = "../crates/weave-core" }
+weave-cache = { path = "../crates/weave-cache" }
+weave-sched = { path = "../crates/weave-sched" }
+weave-query = { path = "../crates/weave-query" }
+weave-studio = { path = "../crates/weave-studio" }
+
+[lints]
+workspace = true
