@@ -79,6 +79,13 @@ test("the Weave workbench demonstrates incremental recomputation", async ({ page
   await page.getByRole("button", { name: "Verify integrity" }).click();
   await expect(page.locator("#toast")).toContainText("0 corrupt");
 
+  // Remove one entry and observe the bounded ledger shrink.
+  const rows = page.locator("#cache-entries tr");
+  const before = await rows.count();
+  await rows.first().locator(".row-remove").click();
+  await expect(page.locator("#toast")).toContainText("removed");
+  await expect(rows).toHaveCount(before - 1);
+
   // Live queries are present and respond to input edits.
   await page.getByRole("button", { name: "Queries", exact: true }).click();
   await expect(page.locator(".query-card")).toHaveCount(3);
