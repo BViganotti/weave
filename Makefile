@@ -4,7 +4,7 @@ SHELL := /bin/sh
 CARGO ?= cargo
 RUSTFLAGS_STRICT := -D warnings
 
-.PHONY: all build release test test-release check fmt lint studio bench fuzz browser coverage verify loc commits clean
+.PHONY: all build release test test-release check fmt lint studio bench fuzz browser coverage docs verify loc commits clean
 
 all: check
 
@@ -42,6 +42,9 @@ browser:
 
 coverage:
 	$(CARGO) llvm-cov --workspace --summary-only
+
+docs:
+	RUSTDOCFLAGS="-D warnings" $(CARGO) doc --workspace --no-deps
 
 verify: check browser fuzz
 	@echo "all verification gates passed"
