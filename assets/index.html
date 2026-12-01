@@ -3,12 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weave</title>
+<meta name="color-scheme" content="dark">
+<title>Weave · incremental workbench</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="app"><noscript>Weave Studio needs JavaScript.</noscript></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="45" height="45" rx="11" class="mark-bg"></rect>
+        <path d="M11 15h26M11 24h26M11 33h26M17 10v28M31 10v28" class="mark-lines"></path>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">WEAVE</span>
+        <span class="brand-sub">incremental workbench</span>
+      </div>
+    </div>
+    <div class="scenario-control">
+      <label for="scenario-select">Scenario</label>
+      <select id="scenario-select" aria-label="Demo scenario"></select>
+    </div>
+    <div class="top-actions">
+      <span class="engine-pill" id="engine-pill">
+        <span class="dot" id="engine-dot"></span>
+        <span id="engine-text">connecting</span>
+      </span>
+      <button class="button ghost" id="rebuild-button" type="button" title="Evaluate the entire graph as a consistency audit">
+        Audit rebuild
+      </button>
+      <button class="button icon" id="help-button" type="button" aria-label="Help" title="Help">?</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Workbench views">
+    <button class="tab active" data-view="dashboard" type="button">Dashboard</button>
+    <button class="tab" data-view="graph" type="button">Graph</button>
+    <button class="tab" data-view="cache" type="button">Cache</button>
+    <button class="tab" data-view="queries" type="button">Queries</button>
+    <button class="tab" data-view="timeline" type="button">Timeline</button>
+    <span class="tabs-spacer"></span>
+    <span class="tiny" id="token-state">local only</span>
+  </nav>
+
+  <main class="main">
+    <section class="view active" id="view-dashboard" aria-labelledby="dashboard-title">
+      <div class="scenario-head">
+        <div>
+          <p class="eyebrow">live scenario</p>
+          <h1 id="dashboard-title">Loading</h1>
+          <p class="lede" id="scenario-description"></p>
+        </div>
+        <div class="trace-card">
+          <span class="label">last trace</span>
+          <code id="last-trace">—</code>
+          <span class="tiny" id="last-trace-meta">waiting for a commit</span>
+        </div>
+      </div>
+
+      <div class="metric-strip" id="metric-strip"></div>
+
+      <div class="dashboard-layout">
+        <div class="sheet-panel">
+          <div class="panel-head">
+            <h2>Sheet</h2>
+            <span class="tiny">edit an input · only its dependents move</span>
+          </div>
+          <div class="sheet" id="dashboard-grid"></div>
+          <div class="notes" id="demo-notes"></div>
+        </div>
+        <aside class="activity-panel">
+          <div class="panel-head">
+            <h2>Last transaction</h2>
+            <span class="badge" id="report-kind">—</span>
+          </div>
+          <div id="activity-summary" class="activity-summary"></div>
+          <div class="panel-head sub">
+            <h3>Value changes</h3>
+            <span class="tiny" id="change-count">0</span>
+          </div>
+          <div class="change-list" id="change-list"></div>
+          <div class="panel-head sub">
+            <h3>Recomputed</h3>
+            <span class="tiny" id="recomputed-count">0</span>
+          </div>
+          <div class="chip-row" id="recomputed-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-graph" aria-labelledby="graph-title" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">observed dependencies</p>
+          <h1 id="graph-title">Dependency graph</h1>
+          <p class="lede">Solid edges were read on the last evaluation. Dashed edges are declared but latent. The last affected closure is tinted.</p>
+        </div>
+        <div class="graph-tools">
+          <button class="button ghost" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button class="button ghost" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button class="button ghost" id="zoom-fit" type="button">Fit</button>
+          <label class="toggle" for="toggle-latent"><input type="checkbox" id="toggle-latent" checked> latent</label>
+          <label class="toggle" for="toggle-labels"><input type="checkbox" id="toggle-labels" checked> values</label>
+        </div>
+      </div>
+      <div class="graph-layout">
+        <div class="graph-stage" id="graph-stage">
+          <svg id="graph-svg" role="img" aria-label="Weave dependency graph" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"></path>
+              </marker>
+              <marker id="arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head hot"></path>
+              </marker>
+            </defs>
+            <g id="graph-viewport">
+              <g id="graph-edges"></g>
+              <g id="graph-nodes"></g>
+            </g>
+          </svg>
+          <div class="graph-legend">
+            <span><i class="key observed"></i> observed</span>
+            <span><i class="key latent"></i> latent</span>
+            <span><i class="key affected"></i> affected</span>
+            <span><i class="key cached"></i> cache hit</span>
+          </div>
+          <div class="graph-hint" id="graph-hint">click a node to inspect it</div>
+        </div>
+        <aside class="inspector" id="inspector">
+          <p class="eyebrow">node inspector</p>
+          <h2 id="inspector-title">Select a node</h2>
+          <div id="inspector-body" class="inspector-body">
+            <p class="muted">Every node carries its recipe, values, declared inputs and observed dependencies.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-cache" aria-labelledby="cache-title" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">content addressed</p>
+          <h1 id="cache-title">Cache ledger</h1>
+          <p class="lede">Keys cover the recipe and the canonical values it reads. Entries are checksummed and evicted by LRU.</p>
+        </div>
+        <div class="graph-tools">
+          <button class="button ghost" id="verify-cache" type="button">Verify integrity</button>
+          <button class="button danger-ghost" id="clear-cache" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="metric-strip" id="cache-stats"></div>
+      <div class="cache-notice" id="cache-notice" hidden></div>
+      <div class="table-panel">
+        <table class="ledger">
+          <thead>
+            <tr><th>key</th><th>bytes</th><th>last used</th><th>state</th></tr>
+          </thead>
+          <tbody id="cache-entries"></tbody>
+        </table>
+        <p class="empty" id="cache-empty" hidden>The cache is empty. Commit a change to populate it.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-queries" aria-labelledby="queries-title" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">pull based, change gated</p>
+          <h1 id="queries-title">Live queries</h1>
+          <p class="lede">Queries only recompute when one of their declared inputs changes. Errors clear the value instead of serving stale data.</p>
+        </div>
+      </div>
+      <div class="query-grid" id="query-grid"></div>
+      <form class="query-form" id="query-form">
+        <h2>New query</h2>
+        <div class="form-row">
+          <label>Name <input id="query-name" name="name" maxlength="64" required autocomplete="off" placeholder="Watched total"></label>
+          <label>Kind
+            <select id="query-kind" name="kind">
+              <option value="sum">sum</option>
+              <option value="count">count</option>
+              <option value="min">min</option>
+              <option value="max">max</option>
+              <option value="collect">collect</option>
+              <option value="any">any</option>
+              <option value="all">all</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="node-picker">
+          <legend>Inputs</legend>
+          <div id="query-inputs"></div>
+        </fieldset>
+        <button class="button accent" type="submit">Add query</button>
+      </form>
+    </section>
+
+    <section class="view" id="view-timeline" aria-labelledby="timeline-title" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">deterministic traces</p>
+          <h1 id="timeline-title">Timeline</h1>
+          <p class="lede">Every commit produces a deterministic trace hash. Timing is shown for humans and excluded from the hash.</p>
+        </div>
+      </div>
+      <div class="table-panel">
+        <table class="ledger">
+          <thead>
+            <tr><th>seq</th><th>kind</th><th>ops</th><th>dirty</th><th>recomputed</th><th>cache</th><th>changed</th><th>time</th><th>trace</th></tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+        <p class="empty" id="history-empty" hidden>No transactions yet.</p>
+      </div>
+      <div class="timeline-detail" id="timeline-detail"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Weave <span id="version">0.1.0</span></span>
+    <span class="footer-dot"></span>
+    <span id="footer-stats">—</span>
+    <span class="footer-spacer"></span>
+    <span>loopback · token protected · no external assets</span>
+  </footer>
+</div>
+
+<dialog id="help-dialog" class="help">
+  <form method="dialog">
+    <div class="panel-head">
+      <h2>How Weave works</h2>
+      <button class="button icon" value="close" aria-label="Close help">×</button>
+    </div>
+    <div class="help-body">
+      <h3>Nodes and edges</h3>
+      <p>A node is a pure recipe over declared inputs. When it evaluates, it records the inputs it actually reads. Those observed edges drive invalidation. <code>select</code>, <code>and</code> and <code>or</code> short-circuit, so an unread branch is not a dependency.</p>
+      <h3>Transactions</h3>
+      <p>Edits are atomic. The graph is staged, the affected closure is evaluated in topological order, and any error rolls the whole transaction back. Your browser only ever sees committed values.</p>
+      <h3>Cache</h3>
+      <p>Computed values are keyed by the recipe and the canonical values it reads. Cache files are checksummed; corruption is rejected and removed, never trusted.</p>
+      <h3>Try this</h3>
+      <ol>
+        <li>On the dashboard, edit <code>A1</code>. Watch only the row and totals in its dependent path change.</li>
+        <li>Open <strong>Graph</strong> to see the affected closure tinted and the latent select branch dashed.</li>
+        <li>Change <code>High threshold</code> above the total. The dynamic branch flips, and the graph edges update.</li>
+        <li>Return an input to an earlier value and check the cache ledger for hits.</li>
+      </ol>
+      <h3>Limits</h3>
+      <p>The engine is bounded: 4,096 nodes, 64 MiB of values, 4 MiB per cache entry, 128 inputs per node. Over-limit edits fail cleanly with a typed error.</p>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="/app.js"></script>
 </body>
 </html>

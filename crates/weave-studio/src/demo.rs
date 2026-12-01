@@ -288,7 +288,7 @@ fn metrics() -> Result<(Graph, Demo)> {
         Recipe::List,
         vec![healthy, cache_ok, fast],
     )?;
-    let _passed = node(&mut graph, "Checks passed", Recipe::Count, vec![checks])?;
+    let _passed = node(&mut graph, "Check count", Recipe::Count, vec![checks])?;
     let all_good = node(&mut graph, "All healthy", Recipe::All, vec![checks])?;
     let healthy_text = input(&mut graph, "Healthy label", Value::Str("healthy".into()))?;
     let degraded_text = input(&mut graph, "Degraded label", Value::Str("degraded".into()))?;
@@ -325,7 +325,7 @@ fn metrics() -> Result<(Graph, Demo)> {
             cell("Latency budget", 3, 0, CellRole::Input, "Editable float"),
             cell("Error budget", 3, 1, CellRole::Input, "Editable float"),
             cell("Hit target", 3, 2, CellRole::Input, "Editable float"),
-            cell("Checks passed", 4, 0, CellRole::Result, "Count of checks"),
+            cell("Check count", 4, 0, CellRole::Result, "Count of checks"),
             cell("All healthy", 4, 1, CellRole::Result, "All checks truthy"),
             cell("Status", 4, 2, CellRole::Result, "Dynamic select"),
             cell("Latency headroom", 5, 0, CellRole::Detail, "Budget - latency"),
