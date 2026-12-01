@@ -202,4 +202,21 @@ fn security_headers_and_csp_are_present() {
         .get("content-disposition")
         .unwrap()
         .contains("weave.dot"));
+
+    let state = get(port, &format!("/api/state?token={TOKEN}"), "");
+    assert_eq!(state.status, 200);
+    let key = {
+        let marker = "\"key\":\"";
+        let start = state.body.find(marker).expect("cache key") + marker.len();
+        state.body[start..start + 64].to_string()
+    };
+    let body = format!("{{\"key\":\"{key}\"}}");
+    let request = format!(
+        "POST /api/cache/remove HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let removed = raw(port, &request);
+    assert_eq!(removed.status, 200, "{}", removed.body);
+    let again = raw(port, &request);
+    assert_eq!(again.status, 404);
 }

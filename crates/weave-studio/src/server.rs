@@ -840,6 +840,25 @@ fn handle_api(
                 .map_err(io_failure),
             }
         }
+        ("POST", "/api/cache/remove") => with_json(&request, |body| {
+            let key = body.get("key").and_then(Json::as_str).ok_or_else(|| {
+                core_to_http(Error::new(ErrorKind::InvalidValue, "missing cache key"))
+            })?;
+            let mut studio = studio_lock(state);
+            let removed = studio.remove_cache_entry(key).map_err(core_to_http)?;
+            if !removed {
+                return Err(core_to_http(Error::new(
+                    ErrorKind::NotFound,
+                    "cache entry not found",
+                )));
+            }
+            respond_json(
+                &mut stream,
+                200,
+                &Json::object([("ok", Json::Bool(true)), ("removed", Json::Bool(true))]),
+            )
+            .map_err(io_failure)
+        }),
         ("POST", "/api/cache/clear") => {
             let mut studio = studio_lock(state);
             match studio.clear_cache() {
@@ -892,6 +911,7 @@ fn is_api_path(path: &str) -> bool {
             | "/api/query"
             | "/api/query/remove"
             | "/api/cache/verify"
+            | "/api/cache/remove"
             | "/api/cache/clear"
     )
 }
