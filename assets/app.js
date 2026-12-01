@@ -1024,6 +1024,22 @@ function renderCache() {
     row.appendChild(el("td", "num", humanBytes(entry.bytes)));
     row.appendChild(el("td", "num", `#${entry.last_used}`));
     row.appendChild(el("td", null, "checksummed"));
+    const action = el("td");
+    const remove = el("button", "row-remove", "remove");
+    remove.type = "button";
+    remove.title = entry.key;
+    remove.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      try {
+        await api("/api/cache/remove", "POST", { key: entry.key });
+        toast(`removed ${entry.short}`);
+        await refreshState(true);
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    });
+    action.appendChild(remove);
+    row.appendChild(action);
     body.appendChild(row);
   }
 }
