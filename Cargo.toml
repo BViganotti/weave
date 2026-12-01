@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/weave-core", "crates/weave-cache"]
+members = ["crates/weave-core", "crates/weave-cache", "crates/weave-sched"]
 
 [workspace.package]
 version = "0.1.0"

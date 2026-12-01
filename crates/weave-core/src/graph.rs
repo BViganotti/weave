@@ -176,7 +176,21 @@ impl Graph {
             )
             .at(id));
         }
-        Ok(node.install_value(value))
+        let old_bytes = node.value().map(Value::byte_size).unwrap_or(0);
+        let new_bytes = value.byte_size();
+        let projected = self
+            .value_bytes
+            .saturating_sub(old_bytes)
+            .saturating_add(new_bytes);
+        if projected > crate::limits::MAX_GRAPH_VALUE_BYTES {
+            return Err(limit(
+                "graph value bytes",
+                crate::limits::MAX_GRAPH_VALUE_BYTES,
+            ));
+        }
+        let changed = node.install_value(value);
+        self.value_bytes = projected;
+        Ok(changed)
     }
 
     /// Mark a node clean without changing its value (used for input nodes in a
