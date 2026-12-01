@@ -64,6 +64,14 @@ test("the Weave workbench demonstrates incremental recomputation", async ({ page
   await page.getByRole("button", { name: "Fit" }).click();
   await expect(page.locator("#graph-svg")).toHaveAttribute("viewBox", /^0 0 \d+ \d+$/);
 
+  // Filtering dims unrelated nodes and reports the number of matches.
+  const search = page.locator("#graph-search");
+  await search.fill("Grand");
+  await expect(page.locator("#graph-nodes .node.dim").first()).toBeVisible();
+  await expect(page.locator("#graph-hint")).toContainText("1 match");
+  await search.fill("");
+  await expect(page.locator("#graph-nodes .node.dim")).toHaveCount(0);
+
   // Cache ledger shows checksummed entries and verifies cleanly.
   await page.getByRole("button", { name: "Cache", exact: true }).click();
   await expect(page.locator("#view-cache")).toBeVisible();
