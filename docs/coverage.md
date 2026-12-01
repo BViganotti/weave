@@ -6,8 +6,8 @@ Measured locally with:
 cargo llvm-cov --workspace --summary-only
 ```
 
-Final run: **83.85% of lines** and **81.38% of functions** across the workspace
-(8,524 lines, 1,377 missed). Regions: 84.91%.
+Final run: **83.83% of lines** and **81.40% of functions** across the workspace
+(8,546 lines, 1,382 missed). Regions: 84.91%.
 
 ## Where the coverage lives
 
