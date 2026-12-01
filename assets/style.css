@@ -402,6 +402,20 @@ h3 { margin: 0; font-size: 12px; font-weight: 600; }
 .empty { color: var(--muted); font-size: 12px; font-style: italic; }
 
 .graph-tools { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.graph-search {
+  width: 150px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.graph-search::placeholder { color: var(--muted); }
+.graph-search:focus { outline: 1px solid var(--accent); }
+.node.dim { opacity: 0.18; }
+.edge.dim { opacity: 0.08; }
 .toggle {
   display: inline-flex;
   align-items: center;
