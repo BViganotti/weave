@@ -187,4 +187,19 @@ fn security_headers_and_csp_are_present() {
     let short = get(port, "/api/health?token=short", "");
     assert_eq!(short.status, 401);
     assert!(!short.body.contains(TOKEN));
+
+    let export = get(port, &format!("/api/export?token={TOKEN}"), "");
+    assert_eq!(export.status, 200);
+    assert!(export
+        .headers
+        .get("content-type")
+        .unwrap()
+        .contains("graphviz"));
+    assert!(export.body.starts_with("digraph weave"));
+    assert!(export.body.contains("style=dashed"));
+    assert!(export
+        .headers
+        .get("content-disposition")
+        .unwrap()
+        .contains("weave.dot"));
 }

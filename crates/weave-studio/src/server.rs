@@ -733,6 +733,23 @@ fn handle_api(
         ("GET", "/api/scenarios") => {
             respond_json(&mut stream, 200, &api::scenarios_only()).map_err(io_failure)
         }
+        ("GET", "/api/export") => {
+            let body = {
+                let studio = studio_lock(state);
+                api::dot(&studio)
+            };
+            respond(
+                &mut stream,
+                200,
+                "text/vnd.graphviz; charset=utf-8",
+                &[(
+                    "Content-Disposition",
+                    "attachment; filename=\"weave.dot\"".to_string(),
+                )],
+                body.as_bytes(),
+            )
+            .map_err(io_failure)
+        }
         ("GET", "/api/events") => {
             serve_events(stream, state, shutdown);
             return;
@@ -867,6 +884,7 @@ fn is_api_path(path: &str) -> bool {
         "/api/health"
             | "/api/state"
             | "/api/scenarios"
+            | "/api/export"
             | "/api/events"
             | "/api/commit"
             | "/api/rebuild"
