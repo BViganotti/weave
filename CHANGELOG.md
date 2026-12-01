@@ -27,6 +27,24 @@ All notable changes to Weave are documented here. The format follows
 - Engine reports with affected closure, recompute set, cache hits, changes,
   unchanged nodes, generation and history.
 - Bounded graph-wide value accounting and per-request limits.
+- Local Studio on loopback with random token, strict Host/Origin checks, HttpOnly
+  SameSite cookie, CSP, embedded original HTML/CSS/JS, SSE change stream and
+  auto-open launcher.
+- Workbench views: dashboard/sheet, deterministic layered graph with latent and
+  observed edges, node inspector, cache ledger with verify/clear/remove, live
+  query cards and timeline with traces.
+- Two scenarios (margin spreadsheet and service pulse) and a headless example
+  crate (`spreadsheet`, `dataflow`, `cache`, `observers`, `rollback`).
+- Acceptance suite: 1,000 random DAGs against full rebuild and closure
+  minimality, 1,000 malformed graphs and mutated JSON, cache restart/corruption
+  and eviction, golden recipes, limits and public API tests.
+- Playwright browser scenario with a no-network runner.
+- Deterministic fuzz targets for JSON, codec and graph transactions with seed
+  reporting.
+- Benchmark crate with chain, fan-out, dynamic, full rebuild and cache-warm
+  scenarios and a generated results file.
+- Documentation for semantics, recipes, cache format, Studio, security, limits,
+  testing, performance, design, troubleshooting and release verification.
 
 ### Notes
 - Weave is developed in vertical slices. Every commit is expected to build and
