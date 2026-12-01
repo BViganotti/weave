@@ -622,6 +622,89 @@ pub fn id_list(nodes: &[NodeId]) -> Json {
     optional_ids(nodes)
 }
 
+/// Render the current graph as Graphviz DOT.
+///
+/// Observed edges are solid; declared-but-unobserved (latent) edges are dashed.
+/// Labels and previews are escaped for DOT, and the output is bounded by the
+/// graph's own limits.
+pub fn dot(studio: &Studio) -> String {
+    let graph = studio.engine().graph();
+    let mut out = String::new();
+    out.push_str("digraph weave {\n");
+    out.push_str("  rankdir=LR;\n");
+    out.push_str("  graph [bgcolor=\"transparent\", fontname=\"monospace\"];\n");
+    out.push_str("  node [shape=box, style=\"rounded,filled\", fillcolor=\"#151b21\", color=\"#37434c\", fontcolor=\"#e9e5da\", fontname=\"monospace\", fontsize=10];\n");
+    out.push_str("  edge [color=\"#4f6b68\", fontname=\"monospace\", fontsize=8];\n");
+    for node in graph.iter() {
+        let value = node
+            .value()
+            .map(|value| value.preview(40))
+            .unwrap_or_else(|| "unset".into());
+        let label = format!("{}\n{}\n{}", node.label(), node.recipe().name(), value);
+        out.push_str(&format!(
+            "  n{} [label=\"{}\", fillcolor=\"{}\"];\n",
+            node.id().get(),
+            dot_escape(&label),
+            if node.recipe().is_input() {
+                "#121a20"
+            } else {
+                "#121b19"
+            }
+        ));
+    }
+    for node in graph.iter() {
+        for input in node.inputs() {
+            let observed = node.deps().contains(input);
+            out.push_str(&format!(
+                "  n{} -> n{} [{}{}];\n",
+                input.get(),
+                node.id().get(),
+                if observed {
+                    "color=\"#4f6b68\""
+                } else {
+                    "color=\"#53616a\", style=dashed"
+                },
+                if observed { "" } else { ", label=\"latent\"" }
+            ));
+        }
+    }
+    out.push_str("}\n");
+    out
+}
+
+fn dot_escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => {}
+            ch if ch.is_control() => out.push(' '),
+            ch => out.push(ch),
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod dot_tests {
+    use super::*;
+    use crate::session::StudioConfig;
+
+    #[test]
+    fn dot_export_contains_nodes_edges_and_latent_style() {
+        let studio = Studio::new(StudioConfig::memory()).unwrap();
+        let dot = dot(&studio);
+        assert!(dot.starts_with("digraph weave {"));
+        assert!(dot.contains("Grand\\nadd"));
+        assert!(dot.contains("style=dashed"));
+        assert!(dot.contains("->"));
+        assert!(dot.ends_with("}\n"));
+        assert!(dot.len() < 2_000_000);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
