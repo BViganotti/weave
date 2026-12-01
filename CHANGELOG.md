@@ -5,6 +5,10 @@ All notable changes to Weave are documented here. The format follows
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.1.0] - 2026-12-01
+
 ### Added
 - Cargo workspace and the `weave-core` crate.
 - Typed values: int, float, bool, string, blob and list, with bounded
