@@ -403,7 +403,7 @@ impl Cache {
             let valid = if self.config.dir.is_some() {
                 match fs::read(self.path_for(entry.key)) {
                     Ok(bytes) => verify_entry(&bytes, entry.key)
-                        .and_then(|payload| decode_value(payload))
+                        .and_then(decode_value)
                         .is_ok(),
                     Err(_) => false,
                 }
@@ -626,7 +626,7 @@ fn parse_entry_name(name: &str) -> Option<Hash> {
     Hash::parse_hex(stem)
 }
 
-fn verify_entry<'a>(bytes: &'a [u8], expected: Hash) -> Result<&'a [u8]> {
+fn verify_entry(bytes: &[u8], expected: Hash) -> Result<&[u8]> {
     if bytes.len() < ENTRY_OVERHEAD {
         return Err(Error::new(ErrorKind::Corrupt, "cache entry is truncated"));
     }

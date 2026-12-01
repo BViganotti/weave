@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn io_errors_convert() {
-        let io = std::io::Error::new(std::io::ErrorKind::Other, "disk");
+        let io = std::io::Error::other("disk");
         let err: Error = io.into();
         assert_eq!(err.kind(), ErrorKind::Io);
     }

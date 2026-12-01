@@ -101,7 +101,7 @@ pub fn plan_reads(recipe: Recipe, inputs: &[Option<Value>]) -> Result<ReadPlan> 
     }
 }
 
-fn required<'a>(recipe: Recipe, inputs: &'a [Option<Value>], index: usize) -> Result<&'a Value> {
+fn required(recipe: Recipe, inputs: &[Option<Value>], index: usize) -> Result<&Value> {
     inputs
         .get(index)
         .and_then(Option::as_ref)
@@ -483,7 +483,7 @@ fn as_bool(recipe: Recipe, value: &Value) -> Result<bool> {
     }
 }
 
-fn as_str<'a>(recipe: Recipe, value: &'a Value) -> Result<&'a str> {
+fn as_str(recipe: Recipe, value: &Value) -> Result<&str> {
     match value {
         Value::Str(v) => Ok(v),
         other => Err(wrong(

@@ -130,8 +130,7 @@ impl Value {
 
     /// A short, safe rendering for logs and errors. Long strings are elided.
     pub fn preview(&self, max: usize) -> String {
-        let rendered = self.render(max);
-        rendered
+        self.render(max)
     }
 
     fn render(&self, max: usize) -> String {

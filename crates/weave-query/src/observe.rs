@@ -87,7 +87,7 @@ impl ObserverHub {
     /// Override watcher and per-watcher event limits.
     pub fn with_limits(mut self, max_watchers: usize, max_events: usize) -> Self {
         self.max_watchers = max_watchers.min(MAX_OBSERVERS);
-        self.max_events = max_events.min(MAX_OBSERVER_EVENTS).max(1);
+        self.max_events = max_events.clamp(1, MAX_OBSERVER_EVENTS);
         self
     }
 
