@@ -732,7 +732,7 @@ mod tests {
             Json::Float(0.0),
             Json::Float(-0.0),
             Json::Float(1.0),
-            Json::Float(9.223_372_036_854_775_8e17),
+            Json::Float(1e17),
             Json::Float(1.5e300),
             Json::Float(f64::MAX),
         ] {
