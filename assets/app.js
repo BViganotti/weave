@@ -697,6 +697,8 @@ function renderGraph() {
       d: `M ${x1} ${y1} C ${x1 + mid} ${y1}, ${x2 - mid} ${y2}, ${x2} ${y2}`,
       "marker-end": dirty.has(edge.from) && dirty.has(edge.to) ? "url(#arrow-hot)" : "url(#arrow)",
     });
+    path.dataset.from = String(edge.from);
+    path.dataset.to = String(edge.to);
     edgeLayer.appendChild(path);
   }
 
@@ -714,6 +716,8 @@ function renderGraph() {
       "aria-label": `${node.label}, ${node.recipe}, ${valueText(node.value, 40)}`,
     });
     group.dataset.id = node.id;
+    group.dataset.label = node.label;
+    group.dataset.recipe = node.recipe;
     group.appendChild(svg("rect", "node-box", { width: 160, height: 60, rx: 8 }));
     const title = svg("text", "node-title", { x: 11, y: 21 });
     title.textContent = truncate(node.label, 19);
@@ -749,6 +753,33 @@ function renderGraph() {
     nodeLayer.appendChild(group);
   }
   applyView();
+  filterGraph();
+}
+
+function filterGraph() {
+  const input = $("graph-search");
+  if (!input) return;
+  const query = input.value.trim().toLowerCase();
+  const dimmed = new Set();
+  document.querySelectorAll("#graph-nodes .node").forEach((node) => {
+    const haystack = `${node.dataset.label || ""} ${node.dataset.recipe || ""}`.toLowerCase();
+    const dim = Boolean(query) && !haystack.includes(query);
+    node.classList.toggle("dim", dim);
+    if (dim) dimmed.add(node.dataset.id);
+  });
+  document.querySelectorAll("#graph-edges .edge").forEach((edge) => {
+    const dim = dimmed.has(edge.dataset.from) || dimmed.has(edge.dataset.to);
+    edge.classList.toggle("dim", dim);
+  });
+  const hint = $("graph-hint");
+  if (hint) {
+    if (!query) {
+      hint.textContent = "click a node to inspect it";
+    } else {
+      const matches = document.querySelectorAll("#graph-nodes .node:not(.dim)").length;
+      hint.textContent = `${matches} match${matches === 1 ? "" : "es"} · esc to clear`;
+    }
+  }
 }
 
 function truncate(text, size) {
@@ -1245,6 +1276,14 @@ function bindUi() {
   $("zoom-out").addEventListener("click", () => zoomGraph(0.8));
   $("zoom-fit").addEventListener("click", () => {
     fitGraph();
+  });
+  $("graph-search").addEventListener("input", filterGraph);
+  $("graph-search").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.target.value = "";
+      filterGraph();
+      event.target.blur();
+    }
   });
   $("toggle-latent").addEventListener("change", () => renderGraph());
   $("toggle-labels").addEventListener("change", () => renderGraph());
