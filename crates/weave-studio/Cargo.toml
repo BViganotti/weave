@@ -1,0 +1,26 @@
+[package]
+name = "weave-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Loopback HTTP/SSE workbench for the Weave incremental engine"
+
+[lib]
+name = "weave_studio"
+path = "src/lib.rs"
+
+[[bin]]
+name = "weave-studio"
+path = "src/main.rs"
+
+[dependencies]
+weave-core = { path = "../weave-core" }
+weave-cache = { path = "../weave-cache" }
+weave-sched = { path = "../weave-sched" }
+weave-query = { path = "../weave-query" }
+
+[lints]
+workspace = true

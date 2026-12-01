@@ -253,6 +253,14 @@ impl Engine {
         self.cache.as_ref().map(Cache::stats)
     }
 
+    /// True when the active cache is backed by a directory.
+    pub fn cache_is_persistent(&self) -> bool {
+        self.cache
+            .as_ref()
+            .map(Cache::is_persistent)
+            .unwrap_or(false)
+    }
+
     /// Cache ledger when a cache is active.
     pub fn cache_entries(&self) -> Option<Vec<CacheEntryInfo>> {
         self.cache.as_ref().map(Cache::entries)
