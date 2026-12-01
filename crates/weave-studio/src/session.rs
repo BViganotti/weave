@@ -7,7 +7,7 @@ use crate::demo::{self, Demo, DEFAULT_SCENARIO};
 use std::env;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use weave_cache::{CacheConfig, VerifyReport};
+use weave_cache::{CacheConfig, Hash, VerifyReport};
 use weave_core::error::{Error, ErrorKind, Result};
 use weave_core::{NodeId, Transaction};
 use weave_query::{ChangeEvent, ObserverHub, QueryKind, QuerySet};
@@ -238,6 +238,19 @@ impl Studio {
         self.engine.clear_cache()
     }
 
+    /// Remove one cache entry by its hex key.
+    pub fn remove_cache_entry(&mut self, key: &str) -> Result<bool> {
+        let key = Hash::parse_hex(key).ok_or_else(|| {
+            Error::new(
+                ErrorKind::InvalidValue,
+                "cache key must be exactly 64 hex characters",
+            )
+        })?;
+        self.engine
+            .remove_cache_entry(key)
+            .ok_or_else(|| Error::new(ErrorKind::Unsupported, "cache is disabled"))
+    }
+
     /// Time since start, used by tests only.
     pub fn elapsed(&self) -> Duration {
         self.started.elapsed()
@@ -420,6 +433,21 @@ mod tests {
         assert_eq!(verify.corrupt, 0);
         assert!(studio.clear_cache().unwrap() >= 1);
         assert_eq!(studio.engine().cache_stats().unwrap().entries, 0);
+    }
+
+    #[test]
+    fn individual_cache_entries_can_be_removed() {
+        let mut studio = studio();
+        let entries = studio.engine().cache_entries().unwrap();
+        assert!(!entries.is_empty());
+        let key = entries[0].key.to_hex();
+        assert!(studio.remove_cache_entry(&key).unwrap());
+        assert!(!studio.remove_cache_entry(&key).unwrap());
+        assert_eq!(
+            studio.engine().cache_entries().unwrap().len(),
+            entries.len() - 1
+        );
+        assert!(studio.remove_cache_entry("not-hex").is_err());
     }
 
     #[test]
