@@ -1,0 +1,17 @@
+[package]
+name = "weave-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+description = "Honest local benchmarks for the Weave incremental engine"
+
+[dependencies]
+weave-core = { path = "../crates/weave-core" }
+weave-cache = { path = "../crates/weave-cache" }
+weave-sched = { path = "../crates/weave-sched" }
+
+[lints]
+workspace = true
