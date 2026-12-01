@@ -210,7 +210,10 @@ impl Graph {
     /// rejected: dangling edges would make evaluation unsound.
     pub fn remove(&mut self, id: NodeId) -> Result<Node> {
         if !self.nodes.contains_key(&id) {
-            return Err(Error::new(ErrorKind::NotFound, format!("node {id} not found")));
+            return Err(Error::new(
+                ErrorKind::NotFound,
+                format!("node {id} not found"),
+            ));
         }
         if let Some(dependents) = self.dependents.get(&id) {
             if let Some(first) = dependents.iter().next() {
@@ -244,7 +247,10 @@ impl Graph {
     /// Install the dependency edges observed during evaluation.
     pub fn replace_deps(&mut self, id: NodeId, mut deps: Vec<NodeId>) -> Result<()> {
         if !self.nodes.contains_key(&id) {
-            return Err(Error::new(ErrorKind::NotFound, format!("node {id} not found")));
+            return Err(Error::new(
+                ErrorKind::NotFound,
+                format!("node {id} not found"),
+            ));
         }
         deps.sort_unstable();
         deps.dedup();
@@ -330,11 +336,8 @@ impl Graph {
     /// branch it did not read last time, and that branch must already be up to
     /// date when it does.
     pub fn topo_order(&self) -> Result<Vec<NodeId>> {
-        let mut indegree: BTreeMap<NodeId, usize> = self
-            .nodes
-            .keys()
-            .map(|id| (*id, 0usize))
-            .collect();
+        let mut indegree: BTreeMap<NodeId, usize> =
+            self.nodes.keys().map(|id| (*id, 0usize)).collect();
         let mut forward: BTreeMap<NodeId, Vec<NodeId>> = BTreeMap::new();
         for node in self.nodes.values() {
             if let Some(entry) = indegree.get_mut(&node.id()) {
@@ -466,11 +469,7 @@ impl Graph {
                 }
                 if let Some(set) = self.dependents.get(dep) {
                     if !set.contains(id) {
-                        return Err(Error::new(
-                            ErrorKind::Corrupt,
-                            "reverse edge missing",
-                        )
-                        .at(*id));
+                        return Err(Error::new(ErrorKind::Corrupt, "reverse edge missing").at(*id));
                     }
                 } else {
                     return Err(Error::new(ErrorKind::Corrupt, "reverse edge missing").at(*id));
@@ -493,7 +492,9 @@ impl Graph {
                     .get(dependent)
                     .ok_or_else(|| Error::new(ErrorKind::Corrupt, "dangling reverse edge"))?;
                 if !node.deps().contains(dep) {
-                    return Err(Error::new(ErrorKind::Corrupt, "reverse edge not observed").at(*dependent));
+                    return Err(
+                        Error::new(ErrorKind::Corrupt, "reverse edge not observed").at(*dependent)
+                    );
                 }
             }
         }

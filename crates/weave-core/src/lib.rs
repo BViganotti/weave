@@ -11,12 +11,14 @@ pub mod error;
 pub mod graph;
 pub mod limits;
 pub mod node;
+pub mod transaction;
 pub mod value;
 
 pub use error::{Error, ErrorKind, Result};
 pub use graph::Graph;
 pub use limits::*;
 pub use node::{Node, NodeId, NodeSpec, NodeState, ReadStrategy, Recipe};
+pub use transaction::{NodeRef, Transaction, TxChanges, TxOp};
 pub use value::Value;
 
 /// Semantic version of the core data model.

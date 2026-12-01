@@ -7,9 +7,7 @@
 //! [`Value::validate`]; arithmetic never produces them.
 
 use crate::error::{invalid, limit, Error, ErrorKind, Result};
-use crate::limits::{
-    MAX_BLOB_LEN, MAX_LIST_LEN, MAX_STRING_LEN, MAX_VALUE_BYTES, MAX_VALUE_DEPTH,
-};
+use crate::limits::{MAX_BLOB_LEN, MAX_LIST_LEN, MAX_STRING_LEN, MAX_VALUE_BYTES, MAX_VALUE_DEPTH};
 use std::fmt;
 
 /// A typed Weave value.
@@ -242,7 +240,10 @@ impl From<Vec<Value>> for Value {
 /// Ensure a string label is non-empty, bounded and free of control characters.
 pub fn validate_label(label: &str) -> Result<()> {
     if label.is_empty() {
-        return Err(Error::new(ErrorKind::InvalidValue, "label must not be empty"));
+        return Err(Error::new(
+            ErrorKind::InvalidValue,
+            "label must not be empty",
+        ));
     }
     if label.len() > crate::limits::MAX_LABEL_LEN {
         return Err(limit("label bytes", crate::limits::MAX_LABEL_LEN));
@@ -315,7 +316,10 @@ mod tests {
     fn byte_size_counts_payload() {
         assert_eq!(Value::Int(3).byte_size(), 8);
         assert_eq!(Value::Str("abcd".into()).byte_size(), 4);
-        assert_eq!(Value::List(vec![Value::Int(1), Value::Int(2)]).byte_size(), 16);
+        assert_eq!(
+            Value::List(vec![Value::Int(1), Value::Int(2)]).byte_size(),
+            16
+        );
     }
 
     #[test]
