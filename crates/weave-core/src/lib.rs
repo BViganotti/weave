@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod codec;
 pub mod error;
 pub mod graph;
 pub mod limits;
@@ -13,8 +14,8 @@ pub mod node;
 pub mod value;
 
 pub use error::{Error, ErrorKind, Result};
-pub use limits::*;
 pub use graph::Graph;
+pub use limits::*;
 pub use node::{Node, NodeId, NodeSpec, NodeState, ReadStrategy, Recipe};
 pub use value::Value;
 
