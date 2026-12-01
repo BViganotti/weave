@@ -1265,6 +1265,19 @@ function bindUi() {
   });
   $("scenario-select").addEventListener("change", (event) => changeScenario(event.target.value));
   $("rebuild-button").addEventListener("click", auditRebuild);
+  $("copy-trace").addEventListener("click", async () => {
+    const trace = app.state && app.state.last_report ? app.state.last_report.trace : "";
+    if (!trace) {
+      toast("no trace yet", "warn");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(trace);
+      toast("trace copied", "info", 1600);
+    } catch (_) {
+      toast("clipboard unavailable", "error", 2200);
+    }
+  });
   $("help-button").addEventListener("click", () => {
     const dialog = $("help-dialog");
     if (typeof dialog.showModal === "function") dialog.showModal();
