@@ -1,0 +1,26 @@
+[package]
+name = "weave-fuzz"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+description = "Deterministic, dependency-free fuzzing for Weave"
+
+[lib]
+name = "weave_fuzz"
+path = "src/lib.rs"
+
+[[bin]]
+name = "weave-fuzz"
+path = "src/main.rs"
+
+[dependencies]
+weave-core = { path = "../crates/weave-core" }
+weave-cache = { path = "../crates/weave-cache" }
+weave-sched = { path = "../crates/weave-sched" }
+weave-studio = { path = "../crates/weave-studio" }
+
+[lints]
+workspace = true
