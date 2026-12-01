@@ -4,7 +4,7 @@ SHELL := /bin/sh
 CARGO ?= cargo
 RUSTFLAGS_STRICT := -D warnings
 
-.PHONY: all build release test test-release check fmt lint studio bench fuzz loc commits clean
+.PHONY: all build release test test-release check fmt lint studio bench fuzz browser coverage verify loc commits clean
 
 all: check
 
@@ -36,6 +36,15 @@ bench:
 
 fuzz:
 	$(CARGO) run --release -p weave-fuzz
+
+browser:
+	./tests/browser/run.sh
+
+coverage:
+	$(CARGO) llvm-cov --workspace --summary-only
+
+verify: check browser fuzz
+	@echo "all verification gates passed"
 
 loc:
 	@find crates examples tests fuzz bench assets -type f \( -name '*.rs' -o -name '*.js' -o -name '*.css' -o -name '*.html' \) -print0 | xargs -0 cat | wc -l
