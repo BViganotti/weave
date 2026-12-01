@@ -1,0 +1,1 @@
+{"ops":[{"op":"set_value","node":"A1","value":42},{"op":"add","label":"C","recipe":"select","inputs":["A1","B1","B2"]}]}
