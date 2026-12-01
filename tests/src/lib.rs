@@ -212,7 +212,7 @@ mod tests {
             let dag = random_dag(seed);
             dag.graph.check_invariants().unwrap();
             assert!(!dag.int_inputs.is_empty());
-            assert!(dag.computed.len() >= 1, "seed {seed}");
+            assert!(!dag.computed.is_empty(), "seed {seed}");
             for id in dag.all_inputs() {
                 assert!(dag.graph.get(id).unwrap().value().is_some());
             }

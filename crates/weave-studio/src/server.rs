@@ -39,7 +39,7 @@ const SSE_MAX_DURATION: Duration = Duration::from_secs(60 * 60);
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(15);
 
 /// Server configuration.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct ServerConfig {
     /// TCP port; 0 selects an ephemeral port.
     pub port: u16,
@@ -47,16 +47,6 @@ pub struct ServerConfig {
     pub token: Option<String>,
     /// Open the default browser after the listener is ready.
     pub open_browser: bool,
-}
-
-impl Default for ServerConfig {
-    fn default() -> Self {
-        ServerConfig {
-            port: 0,
-            token: None,
-            open_browser: false,
-        }
-    }
 }
 
 /// A running Studio server.
@@ -525,7 +515,7 @@ fn read_request(stream: &mut TcpStream) -> std::result::Result<Request, Failure>
     if !headers_done {
         return Err(Failure::new(431, "too many request headers"));
     }
-    if headers.get("transfer-encoding").is_some() {
+    if headers.contains_key("transfer-encoding") {
         return Err(Failure::new(
             411,
             "chunked request bodies are not supported",

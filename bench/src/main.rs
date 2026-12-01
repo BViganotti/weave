@@ -217,14 +217,15 @@ fn main() {
     }
     println!();
 
-    let mut results = Vec::new();
-    results.push(chain_commit(64, 101));
-    results.push(chain_commit(512, 101));
-    results.push(chain_commit(2048, 31));
-    results.push(star_commit(256, 51));
-    results.push(dynamic_commit(64, 51));
-    results.push(full_rebuild(512, 21));
-    results.push(cache_warm(256, 51));
+    let results = vec![
+        chain_commit(64, 101),
+        chain_commit(512, 101),
+        chain_commit(2048, 31),
+        star_commit(256, 51),
+        dynamic_commit(64, 51),
+        full_rebuild(512, 21),
+        cache_warm(256, 51),
+    ];
 
     println!(
         "| {:<22} | {:>5} | {:>5} | {:>10} | {:>10} | {:>10} | {:>5} |",

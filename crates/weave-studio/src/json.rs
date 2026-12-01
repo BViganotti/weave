@@ -5,6 +5,7 @@
 //! are rejected. The serializer always emits valid UTF-8 JSON.
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::fmt::Write as _;
 use weave_core::error::{limit, Error, ErrorKind, Result};
 use weave_core::limits::{MAX_JSON_DEPTH, MAX_JSON_NODES, MAX_STRING_LEN, MAX_VALUE_BYTES};
@@ -111,10 +112,16 @@ impl Json {
     }
 
     /// Serialize to compact JSON.
-    pub fn to_string(&self) -> String {
+    pub fn render(&self) -> String {
         let mut out = String::new();
         write_value(self, &mut out);
         out
+    }
+}
+
+impl fmt::Display for Json {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.render())
     }
 }
 
