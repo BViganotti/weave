@@ -1,0 +1,39 @@
+[package]
+name = "weave-examples"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+description = "Headless examples for the Weave incremental computation engine"
+autoexamples = false
+
+[dependencies]
+weave-core = { path = "../crates/weave-core" }
+weave-cache = { path = "../crates/weave-cache" }
+weave-sched = { path = "../crates/weave-sched" }
+weave-query = { path = "../crates/weave-query" }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "spreadsheet"
+path = "spreadsheet.rs"
+
+[[example]]
+name = "dataflow"
+path = "dataflow.rs"
+
+[[example]]
+name = "cache"
+path = "cache.rs"
+
+[[example]]
+name = "observers"
+path = "observers.rs"
+
+[[example]]
+name = "rollback"
+path = "rollback.rs"
