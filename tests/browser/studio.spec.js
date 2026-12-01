@@ -95,6 +95,13 @@ test("the Weave workbench demonstrates incremental recomputation", async ({ page
   await page.getByRole("button", { name: "Audit rebuild" }).click();
   await expect(page.locator("#toast")).toContainText("0 value changes");
 
+  // The authenticated state snapshot can be downloaded.
+  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#download-state").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("weave-state.json");
+
   // Switch scenarios and verify the dynamic status label.
   await page.locator("#scenario-select").selectOption("metrics");
   await expect(page.locator("#dashboard-title")).toHaveText("Service pulse", { timeout: 10000 });
