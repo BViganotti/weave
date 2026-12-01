@@ -24,6 +24,8 @@ pub const MAX_VALUE_DEPTH: usize = 32;
 pub const MAX_ENCODED_VALUE: usize = 4 << 20;
 /// Maximum derived value in bytes (sum of string and blob payloads).
 pub const MAX_VALUE_BYTES: usize = 8 << 20;
+/// Maximum total bytes of all node values in one graph.
+pub const MAX_GRAPH_VALUE_BYTES: usize = 64 << 20;
 /// Bounded report history kept by the engine and studio.
 pub const MAX_REPORT_HISTORY: usize = 64;
 /// Maximum size of an HTTP request body handled by Studio.

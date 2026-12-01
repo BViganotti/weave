@@ -19,6 +19,7 @@ pub struct Graph {
     labels: BTreeMap<String, NodeId>,
     dependents: BTreeMap<NodeId, BTreeSet<NodeId>>,
     next_id: u64,
+    value_bytes: usize,
 }
 
 impl Graph {
@@ -29,6 +30,7 @@ impl Graph {
             labels: BTreeMap::new(),
             dependents: BTreeMap::new(),
             next_id: 1,
+            value_bytes: 0,
         }
     }
 
@@ -86,6 +88,11 @@ impl Graph {
         self.nodes.values().map(|node| node.deps().len()).sum()
     }
 
+    /// Total payload bytes of all node values.
+    pub fn value_bytes(&self) -> usize {
+        self.value_bytes
+    }
+
     /// Add a node from a validated spec.
     pub fn add(&mut self, spec: NodeSpec) -> Result<NodeId> {
         spec.validate()?;
@@ -132,7 +139,20 @@ impl Graph {
             )
             .at(id));
         }
+        let old_bytes = node.value().map(Value::byte_size).unwrap_or(0);
+        let new_bytes = value.byte_size();
+        let projected = self
+            .value_bytes
+            .saturating_sub(old_bytes)
+            .saturating_add(new_bytes);
+        if projected > crate::limits::MAX_GRAPH_VALUE_BYTES {
+            return Err(limit(
+                "graph value bytes",
+                crate::limits::MAX_GRAPH_VALUE_BYTES,
+            ));
+        }
         let changed = node.install_value(value);
+        self.value_bytes = projected;
         if changed {
             node.mark_dirty();
         }
@@ -263,6 +283,9 @@ impl Graph {
             }
         }
         let node = self.nodes.remove(&id).expect("node checked above");
+        self.value_bytes = self
+            .value_bytes
+            .saturating_sub(node.value().map(Value::byte_size).unwrap_or(0));
         self.labels.remove(node.label());
         self.dependents.remove(&id);
         for dep in node.deps() {
@@ -507,6 +530,18 @@ impl Graph {
             if let Some(value) = node.value() {
                 value.validate()?;
             }
+        }
+        let actual_bytes: usize = self
+            .nodes
+            .values()
+            .filter_map(|node| node.value())
+            .map(Value::byte_size)
+            .sum();
+        if actual_bytes != self.value_bytes {
+            return Err(Error::new(
+                ErrorKind::Corrupt,
+                "graph value byte accounting mismatch",
+            ));
         }
         for (dep, set) in &self.dependents {
             if !self.nodes.contains_key(dep) {
