@@ -7,6 +7,7 @@
 //! * `WEAVE_NO_OPEN` — set to `1` to suppress the browser.
 //! * `WEAVE_MEMORY_CACHE` — set to `1` for a memory-only cache.
 //! * `WEAVE_CACHE_DIR` — persistent cache directory.
+//! * `WEAVE_TOKEN` — fixed token for scripted browser tests (unset in normal use).
 
 use std::env;
 use std::io::{self, Write};
@@ -43,6 +44,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => Some(CacheConfig::persistent(default_cache_dir())),
     };
+    let token = match env::var("WEAVE_TOKEN") {
+        Ok(token) if !token.is_empty() => Some(token),
+        _ => None,
+    };
     let studio = Studio::new(StudioConfig { cache })?;
     if let Some(notice) = studio.cache_notice() {
         eprintln!("weave-studio: {notice}");
@@ -50,7 +55,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let server = ServerHandle::start(
         ServerConfig {
             port,
-            token: None,
+            token,
             open_browser: false,
         },
         studio,
