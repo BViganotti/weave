@@ -19,10 +19,13 @@ and opens it in your browser. The URL contains a random local auth token; the
 server refuses all API requests without it. Nothing is exposed off-host.
 
 ```sh
-cargo test            # unit, property, golden and acceptance tests
+cargo test                     # unit, property, golden and acceptance tests
 cargo test --release
-make bench            # honest, locally measured benchmarks
-make fuzz             # deterministic fuzzing, no external crates
+cargo run -p weave-examples --example spreadsheet
+make bench                     # honest, locally measured benchmarks
+make fuzz                      # deterministic fuzzing, no external crates
+make browser                   # Playwright scenario, if installed locally
+make check                     # fmt + clippy + test + warning-free release build
 ```
 
 ## What is in the box
@@ -65,7 +68,8 @@ tests/            acceptance suite and Playwright scenario
 fuzz/             deterministic parser/graph fuzzer
 bench/            benchmark harness
 assets/           original HTML/CSS/JS compiled into the binary
-docs/             architecture, semantics, cache format, Studio guide
+docs/             semantics, recipes, cache format, Studio, security, testing
+scripts/          local verification and launcher entry points
 ```
 
 ## Quality bar
@@ -77,8 +81,22 @@ docs/             architecture, semantics, cache format, Studio guide
 * Deterministic evaluation and trace hashes.
 * Zero-warning release build; `make check` runs the whole gate.
 
-See `PLAN.md`, `REQUIREMENTS.md`, `LIMITATIONS.md` and `FINAL_REPORT.md` for the
-full acceptance story and known gaps.
+## Documentation
+
+* [Semantics](docs/semantics.md) — transactions, closure, minimality, determinism.
+* [Recipes](docs/recipes.md) — every operation, read plan and error.
+* [Cache format](docs/cache-format.md) — keys, entry bytes, integrity, eviction.
+* [Studio](docs/studio.md) — launch, views, shortcuts, HTTP/SSE API.
+* [Security](docs/security.md) — loopback threat model and hardening.
+* [Testing](docs/testing.md) — acceptance matrix, fuzzing, browser, coverage.
+* [Performance](docs/performance.md) — benchmark methodology and recorded results.
+* [Design](docs/design.md) — tradeoffs and deliberate boundaries.
+* [Limits](docs/limits.md) — every hard bound.
+* [Verification map](docs/verification-map.md) — Definition of Done to evidence.
+* [Limitations](LIMITATIONS.md) — gaps and sound fallbacks.
+
+See `PLAN.md`, `REQUIREMENTS.md` and `FINAL_REPORT.md` for the full acceptance
+story, measured results and known gaps.
 
 ## License
 
