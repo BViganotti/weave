@@ -527,6 +527,8 @@ h3 { margin: 0; font-size: 12px; font-weight: 600; }
 .ledger td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); color: var(--text-dim); white-space: nowrap; }
 .ledger tr:hover td { background: rgba(255,255,255,0.015); }
 .ledger td:first-child { color: var(--text); }
+.row-remove { border: 0; background: none; color: var(--muted); font-family: var(--font-mono); font-size: 9.5px; text-decoration: underline; padding: 0; }
+.row-remove:hover { color: var(--danger); }
 .ledger .num { text-align: right; }
 .cache-notice { margin: 0 0 14px; border: 1px solid rgba(215,164,91,0.3); background: var(--accent-soft); color: #e9c58e; border-radius: 7px; padding: 9px 12px; font-size: 12px; }
 
