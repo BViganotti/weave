@@ -276,6 +276,12 @@ impl Engine {
         self.cache.as_mut().map(Cache::clear)
     }
 
+    /// Remove one cache entry by content key. Returns `None` when caching is
+    /// disabled and `Some(false)` when the key was not present.
+    pub fn remove_cache_entry(&mut self, key: Hash) -> Option<bool> {
+        self.cache.as_mut().map(|cache| cache.remove(key))
+    }
+
     /// Commit a transaction atomically. On error the graph is exactly restored.
     pub fn commit(&mut self, transaction: &Transaction) -> Result<CommitReport> {
         let start = Instant::now();
@@ -869,6 +875,21 @@ mod tests {
                 .cloned(),
             c
         );
+    }
+
+    #[test]
+    fn individual_cache_entries_can_be_removed() {
+        let (engine, _, _, _) = build_chain();
+        let mut cached =
+            Engine::from_graph_with_cache(engine.graph().clone(), CacheConfig::memory()).unwrap();
+        cached.rebuild().unwrap();
+        let entries = cached.cache_entries().unwrap();
+        assert!(!entries.is_empty());
+        let key = entries[0].key;
+        assert_eq!(cached.remove_cache_entry(key), Some(true));
+        assert_eq!(cached.remove_cache_entry(key), Some(false));
+        assert_eq!(cached.cache_stats().unwrap().entries, entries.len() - 1);
+        assert_eq!(Engine::new().remove_cache_entry(key), None);
     }
 
     #[test]
