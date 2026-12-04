@@ -3,8 +3,7 @@
 ## The terminal prints a URL but no browser opens
 
 Automatic launch uses the platform opener (`open`, `xdg-open`, `cmd /C start`).
-Headless environments may not have one. Open the printed URL manually. It
-contains the session token; do not share it while the process is running.
+Headless environments may not have one. Open the printed URL manually.
 
 ## 401 Unauthorized
 
